@@ -9,10 +9,12 @@
 -- stylua: ignore
 local parsers = {
   -- Lenguajes principales
-  "java", "javascript", "typescript", "tsx", "jsdoc", "python", "dart",
+  "java", "kotlin", "javascript", "typescript", "tsx", "jsdoc", "python", "dart",
   "php", "phpdoc", "c", "cpp", "go", "gomod", "gosum", "gowork", "rust", "lua", "luadoc",
   -- Web
   "html", "css", "json", "yaml", "toml",
+  -- Spring / builds / infraestructura (pom.xml, application.properties, build.gradle, Docker)
+  "xml", "properties", "groovy", "dockerfile",
   -- Bases de datos y documentación
   "sql", "markdown", "markdown_inline",
   -- Neovim y utilidades (ayuda, queries, git, regex)

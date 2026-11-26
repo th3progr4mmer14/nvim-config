@@ -311,5 +311,126 @@
     "body": [
       "private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(${1:${TM_FILENAME_BASE}}.class);"
     ]
+  },
+  "Spring Boot: @ConfigurationProperties": {
+    "prefix": "sbprops",
+    "description": "Record con @ConfigurationProperties validado",
+    "body": [
+      "import jakarta.validation.constraints.NotBlank;",
+      "import org.springframework.boot.context.properties.ConfigurationProperties;",
+      "import org.springframework.validation.annotation.Validated;",
+      "",
+      "@Validated",
+      "@ConfigurationProperties(prefix = \"${2:app}\")",
+      "public record ${1:${TM_FILENAME_BASE}}(",
+      "\t@NotBlank String ${3:nombre}$0",
+      ") {",
+      "}"
+    ]
+  },
+  "Spring Boot: @Value": {
+    "prefix": "sbvalue",
+    "description": "Campo inyectado con @Value",
+    "body": [
+      "@Value(\"\\${${1:app.propiedad}:${2:valorPorDefecto}}\")",
+      "private ${3:String} ${4:propiedad};"
+    ]
+  },
+  "Spring Boot: @Scheduled": {
+    "prefix": "sbscheduled",
+    "description": "Tarea programada con cron",
+    "body": [
+      "@Scheduled(cron = \"${1:0 0 * * * *}\")",
+      "public void ${2:ejecutarTarea}() {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Spring Boot: SecurityFilterChain": {
+    "prefix": "sbsecurity",
+    "description": "Configuración de Spring Security 6 (stateless/JWT)",
+    "body": [
+      "import org.springframework.context.annotation.Bean;",
+      "import org.springframework.context.annotation.Configuration;",
+      "import org.springframework.security.config.Customizer;",
+      "import org.springframework.security.config.annotation.web.builders.HttpSecurity;",
+      "import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;",
+      "import org.springframework.security.config.http.SessionCreationPolicy;",
+      "import org.springframework.security.web.SecurityFilterChain;",
+      "",
+      "@Configuration",
+      "public class ${1:${TM_FILENAME_BASE}} {",
+      "",
+      "\t@Bean",
+      "\tSecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {",
+      "\t\treturn http",
+      "\t\t\t.csrf(AbstractHttpConfigurer::disable)",
+      "\t\t\t.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))",
+      "\t\t\t.authorizeHttpRequests(auth -> auth",
+      "\t\t\t\t.requestMatchers(\"${2:/api/auth/**}\", \"/actuator/health\").permitAll()",
+      "\t\t\t\t.anyRequest().authenticated())",
+      "\t\t\t.httpBasic(Customizer.withDefaults())",
+      "\t\t\t.build();",
+      "\t}",
+      "}"
+    ]
+  },
+  "Spring Boot: excepción de negocio": {
+    "prefix": "sbexception",
+    "description": "Excepción con @ResponseStatus",
+    "body": [
+      "import org.springframework.http.HttpStatus;",
+      "import org.springframework.web.bind.annotation.ResponseStatus;",
+      "",
+      "@ResponseStatus(HttpStatus.${2:NOT_FOUND})",
+      "public class ${1:${TM_FILENAME_BASE}} extends RuntimeException {",
+      "",
+      "\tpublic ${1:${TM_FILENAME_BASE}}(String message) {",
+      "\t\tsuper(message);",
+      "\t}",
+      "}"
+    ]
+  },
+  "Spring Boot: @EventListener": {
+    "prefix": "sblistener",
+    "description": "Listener de eventos de aplicación",
+    "body": [
+      "@EventListener",
+      "public void ${1:on}(${2:ApplicationReadyEvent} event) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Spring Boot: @Transactional": {
+    "prefix": "sbtx",
+    "description": "Método transaccional",
+    "body": [
+      "@Transactional${1:(readOnly = true)}",
+      "public ${2:void} ${3:metodo}(${4}) {",
+      "\t$0",
+      "}"
+    ]
+  },
+  "Spring Boot: Feign/RestClient": {
+    "prefix": "sbrestclient",
+    "description": "Cliente HTTP con RestClient (Spring 6.1+)",
+    "body": [
+      "import org.springframework.stereotype.Component;",
+      "import org.springframework.web.client.RestClient;",
+      "",
+      "@Component",
+      "public class ${1:${TM_FILENAME_BASE}} {",
+      "",
+      "\tprivate final RestClient restClient;",
+      "",
+      "\tpublic ${1:${TM_FILENAME_BASE}}(RestClient.Builder builder) {",
+      "\t\tthis.restClient = builder.baseUrl(\"${2:https://api.ejemplo.com}\").build();",
+      "\t}",
+      "",
+      "\tpublic ${3:String} ${4:obtener}() {",
+      "\t\treturn restClient.get().uri(\"${5:/recurso}\").retrieve().body(${3:String}.class);",
+      "\t}",
+      "}"
+    ]
   }
 }

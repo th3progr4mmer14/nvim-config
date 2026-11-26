@@ -9,6 +9,8 @@
 -- │               lspconfig define `cmd` como función (Neovim no  │
 -- │               puede comprobarlo solo y mostraría un error)    │
 -- │    config   = tabla que se pasa a vim.lsp.config(nombre, ...) │
+-- │    manual   = true → Mason lo instala pero NO se activa con   │
+-- │               vim.lsp.enable (lo arranca otro plugin: jdtls)  │
 -- │                                                              │
 -- │  tools: paquetes de Mason que NO son LSP (formateadores...)   │
 -- ╰──────────────────────────────────────────────────────────────╯
@@ -50,17 +52,27 @@ M.servers = {
     config = { settings = { yaml = { keyOrdering = false } } },
   },
 
-  -- Python: basedpyright (fork mantenido de pyright con mejoras de tipado).
-  -- Sustituye a pyright + jedi_language_server de la config original, que
-  -- corrían a la vez y duplicaban diagnósticos y completado.
-  basedpyright = {
+  -- Tailwind (sólo en proyectos con tailwind.config / dependencia tailwindcss)
+  tailwindcss = { mason = true, requires = "npm" },
+  -- Emmet: div.card>ul>li*3 → HTML (también en JSX/TSX)
+  emmet_language_server = { mason = true, requires = "npm" },
+
+  -- Shell, Docker y TOML
+  bashls = { mason = true, requires = "npm" },
+  dockerls = { mason = true, requires = "npm" },
+  docker_compose_language_service = { mason = true, requires = "npm" },
+  taplo = { mason = true },
+
+  -- Python: pyright (se instala con npm). basedpyright se instalaba con pip y
+  -- fallaba siempre porque tu python3 es 3.15 (Mason no logra crear el venv).
+  pyright = {
     mason = true,
-    requires = "python3",
+    requires = "npm",
     config = {
       settings = {
-        basedpyright = {
+        python = {
           analysis = {
-            typeCheckingMode = "standard", -- "recommended" (default) es muy estricto para el día a día
+            typeCheckingMode = "standard",
             autoImportCompletions = true,
             diagnosticMode = "openFilesOnly",
           },
@@ -128,31 +140,24 @@ M.servers = {
     },
   },
 
-  -- Java: jdtls necesita Java 21+ para ejecutarse y python3 para su script de arranque.
-  -- La integración extra (Lombok, depuración) está en lua/plugins/lsp/java.lua.
-  jdtls = {
+  -- Java: Mason instala jdtls; lo arranca nvim-jdtls (lua/config/lsp/java.lua)
+  -- con workspace por proyecto, Lombok y extensiones de Spring Boot.
+  jdtls = { mason = true, requires = "java", manual = true },
+
+  -- Kotlin: servidor oficial de JetBrains (necesita Java 17+).
+  kotlin_lsp = {
     mason = true,
-    requires = { "java", "python3" },
-    executable = "jdtls",
-    -- Función: se evalúa al activar el LSP, cuando Mason ya definió $MASON.
+    requires = "java",
+    executable = { "kotlin-lsp", "intellij-server" },
     config = function()
-      -- Bundles de depuración/tests (opcionales): :MasonInstall java-debug-adapter java-test
-      local share = vim.fs.joinpath(vim.env.MASON or "", "share")
-      local bundles = {}
-      local debug_jar = vim.fs.joinpath(share, "java-debug-adapter", "com.microsoft.java.debug.plugin.jar")
-      if vim.uv.fs_stat(debug_jar) then
-        table.insert(bundles, debug_jar)
-        for _, jar in ipairs(vim.fn.glob(vim.fs.joinpath(share, "java-test", "*.jar"), true, true)) do
-          -- Estos jars de java-test no son bundles de OSGi y rompen jdtls si se cargan.
-          local name = vim.fs.basename(jar)
-          if not name:match("com.microsoft.java.test.runner") and not name:match("jacocoagent") then
-            table.insert(bundles, jar)
-          end
-        end
-      end
-      return { init_options = { bundles = bundles } }
+      local exe = vim.fn.executable("kotlin-lsp") == 1 and "kotlin-lsp" or "intellij-server"
+      return { cmd = { exe, "--stdio" } }
     end,
   },
+
+  -- Gradle (build.gradle en Groovy) y XML (pom.xml, configs de Spring, Android)
+  gradle_ls = { mason = true, requires = "java" },
+  lemminx = { mason = true },
 
   -- Markdown
   marksman = { mason = true },
@@ -173,6 +178,7 @@ M.servers = {
 --   rustfmt / clippy  → rustup component add rustfmt clippy rust-analyzer
 --   dart format       → SDK de Dart/Flutter
 --   formateo de Java  → integrado en jdtls
+--   Dart / Flutter    → SDK de Flutter en el PATH (brew install --cask flutter)
 M.tools = {
   { name = "stylua" }, -- Lua
   { name = "prettier", requires = "npm" }, -- JS/TS/JSON/YAML/CSS/HTML/Markdown
@@ -184,6 +190,9 @@ M.tools = {
   { name = "goimports", requires = "go" }, -- Go (imports)
   { name = "sql-formatter", requires = "npm" }, -- SQL / PostgreSQL
   { name = "tree-sitter-cli" }, -- requerido por nvim-treesitter (rama main) para compilar parsers
+  { name = "vscode-spring-boot-tools", requires = "java" }, -- Spring Boot LS + extensiones de jdtls
+  { name = "java-debug-adapter", requires = "java" }, -- depurar Java (nvim-jdtls)
+  { name = "java-test", requires = "java" }, -- correr/depurar tests JUnit
 }
 
 ---¿Están disponibles los ejecutables que necesita Mason para instalar este paquete?

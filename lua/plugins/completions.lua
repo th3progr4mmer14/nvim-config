@@ -25,6 +25,15 @@ return {
       },
 
       completion = {
+        -- Mostrar el menú también al escribir "." "@" "(" etc. (p. ej. service. → métodos)
+        trigger = {
+          show_on_trigger_character = true,
+          show_on_insert_on_trigger_character = true,
+        },
+        -- El primero viene seleccionado pero no se inserta hasta que aceptas (Tab).
+        list = { selection = { preselect = true, auto_insert = false } },
+        -- Paréntesis automáticos al aceptar métodos (jdtls, ts_ls, dartls…).
+        accept = { auto_brackets = { enabled = true } },
         menu = {
           border = "rounded",
           draw = {
@@ -51,6 +60,19 @@ return {
 
       sources = {
         default = { "lsp", "path", "snippets", "buffer" },
+        providers = {
+          -- El LSP siempre arriba; las palabras del buffer sólo si no hay nada mejor.
+          lsp = { score_offset = 3, fallbacks = { "buffer" } },
+          snippets = {
+            score_offset = 1,
+            opts = {
+              friendly_snippets = true, -- incluye los de Java, Kotlin, Dart, JS/TS, Spring…
+              -- Tus snippets propios (java.json, yaml.json, jproperties.json…)
+              search_paths = { vim.fn.stdpath("config") .. "/snippets" },
+            },
+          },
+          buffer = { min_keyword_length = 3, max_items = 5 },
+        },
       },
 
       fuzzy = { implementation = "prefer_rust_with_warning" },

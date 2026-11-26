@@ -1,5 +1,5 @@
--- Java: jdtls se activa con vim.lsp.enable("jdtls") (ver lua/config/lsp/servers.lua).
--- nvim-jdtls se añade para lo que el LSP genérico no cubre:
+-- Java: nvim-jdtls arranca jdtls (lua/config/lsp/java.lua) con workspace por
+-- proyecto, Lombok, runtimes de Homebrew y extensiones de Spring. Además cubre:
 --   · abrir clases de dependencias (URIs jdt:// y archivos .class)
 --   · refactors propios de jdtls (extraer variable/constante/método, organizar imports)
 --   · registro automático del adaptador de depuración `java` en nvim-dap
@@ -9,12 +9,16 @@
 -- instalado por Mason) para:
 --   · autocompletado y validación de application.yml / application.properties
 --   · beans, endpoints y anotaciones de Spring (:SpringBoot)
---   · extensiones de jdtls para Spring (se añaden en lua/config/lsp/servers.lua)
+--   · extensiones de jdtls para Spring (se añaden en lua/config/lsp/java.lua,
+--     se apagan con vim.g.spring_jdtls_extensions = false en globals.lua)
 -- Sólo arranca en proyectos que dependen de Spring Boot.
 return {
   {
     "mfussenegger/nvim-jdtls",
     ft = "java",
+    config = function()
+      require("config.lsp.java").setup()
+    end,
     keys = {
       {
         "<leader>jo",

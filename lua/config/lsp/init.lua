@@ -46,8 +46,17 @@ function M.setup()
       local cfg = type(spec.config) == "function" and spec.config() or spec.config
       vim.lsp.config(name, cfg)
     end
-    local skip = spec.skip_if and vim.fn.executable(spec.skip_if) == 1
-    local missing_exe = spec.executable and vim.fn.executable(spec.executable) == 0
+    local skip = spec.manual or (spec.skip_if and vim.fn.executable(spec.skip_if) == 1)
+    local missing_exe = false
+    if spec.executable then
+      missing_exe = true
+      for _, exe in ipairs(type(spec.executable) == "table" and spec.executable or { spec.executable }) do
+        if vim.fn.executable(exe) == 1 then
+          missing_exe = false
+          break
+        end
+      end
+    end
     if not skip and not missing_exe then
       table.insert(to_enable, name)
     end
@@ -57,7 +66,8 @@ function M.setup()
   -- Si el ejecutable de un servidor no existe, Neovim no lo arranca y lo
   -- registra en :checkhealth vim.lsp (no lanza errores al abrir archivos).
   -- Los servidores instalados con Mason durante la sesión se activan al reiniciar
-  -- Neovim cuando su `cmd` es una función (jdtls, eslint).
+  -- Neovim cuando su `cmd` es una función (eslint) o tiene `executable` (kotlin_lsp).
+  -- jdtls no pasa por aquí: lo arranca nvim-jdtls (lua/config/lsp/java.lua).
   vim.lsp.enable(to_enable)
 end
 

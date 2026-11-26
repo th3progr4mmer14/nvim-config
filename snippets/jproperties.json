@@ -1,0 +1,39 @@
+{
+  "Spring Boot: datasource PostgreSQL": {
+    "prefix": "sbdatasource",
+    "description": "Conexión PostgreSQL + JPA con variables de entorno",
+    "body": [
+      "spring.datasource.url=\\${DB_URL:jdbc:postgresql://localhost:5432/${1:mi_db}}",
+      "spring.datasource.username=\\${DB_USER:${2:postgres}}",
+      "spring.datasource.password=\\${DB_PASSWORD:${3:postgres}}",
+      "spring.jpa.hibernate.ddl-auto=${4:validate}",
+      "spring.jpa.open-in-view=false",
+      "spring.jpa.properties.hibernate.format_sql=true"
+    ]
+  },
+  "Spring Boot: servidor y actuator": {
+    "prefix": "sbserver",
+    "description": "Puerto y health de actuator",
+    "body": [
+      "server.port=\\${PORT:${1:8080}}",
+      "management.endpoints.web.exposure.include=health,info",
+      "management.endpoint.health.show-details=${2:when-authorized}"
+    ]
+  },
+  "Spring Boot: perfil activo": {
+    "prefix": "sbprofile",
+    "description": "Perfil activo por variable de entorno",
+    "body": [
+      "spring.profiles.active=\\${SPRING_PROFILES_ACTIVE:${1:dev}}"
+    ]
+  },
+  "Spring Boot: logging": {
+    "prefix": "sblogging",
+    "description": "Niveles de log",
+    "body": [
+      "logging.level.root=${1:INFO}",
+      "logging.level.${2:com.ejemplo}=${3:DEBUG}",
+      "logging.level.org.hibernate.SQL=${4:DEBUG}"
+    ]
+  }
+}

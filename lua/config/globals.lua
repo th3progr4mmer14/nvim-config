@@ -23,3 +23,8 @@ vim.g.mason_auto_install = vim.F.if_nil(vim.g.mason_auto_install, true)
 -- Formatear al guardar. Desactivado por defecto (tu config original formateaba
 -- manualmente). Se alterna en caliente con <leader>tf.
 vim.g.format_on_save = vim.F.if_nil(vim.g.format_on_save, false)
+
+-- Extensiones de Spring Boot dentro de jdtls (le pasan el classpath al servidor
+-- de Spring para completar application.yml/.properties, beans y endpoints).
+-- Si algún día jdtls se pone raro en un proyecto, apágalo con false.
+vim.g.spring_jdtls_extensions = vim.F.if_nil(vim.g.spring_jdtls_extensions, true)

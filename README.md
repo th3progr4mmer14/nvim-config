@@ -333,7 +333,7 @@ Leyenda de origen: **M** = Mason (automático) · **S** = SDK / gestor del siste
 
 | Lenguaje | LSP | Formateo | Treesitter | Depuración |
 | --- | --- | --- | --- | --- |
-| Java | `jdtls` (M, requiere Java 21+ y python3) | jdtls (Eclipse) | `java` | java-debug-adapter + java-test (M) vía nvim-jdtls |
+| Java | `jdtls` (M, requiere Java 21+; lo arranca nvim-jdtls) | jdtls (Eclipse) | `java` | java-debug-adapter + java-test (M) vía nvim-jdtls |
 | JavaScript | `ts_ls` (M) + `eslint` (M) | Prettier (M) | `javascript`, `jsdoc` | js-debug-adapter (M) |
 | TypeScript | `ts_ls` (M) + `eslint` (M) | Prettier (M) | `typescript`, `tsx` | js-debug-adapter (M) |
 | Python | `basedpyright` (M) | isort + Black (M) | `python` | debugpy (M) |
@@ -514,7 +514,7 @@ Los atajos nativos `grr`, `gra`, `grn`, `gri`, `grt`, `grx` de Neovim 0.11+ se e
 
 ### Java (`nvim-jdtls`)
 
-`<leader>jo` organizar imports · `<leader>jv` extraer variable · `<leader>jc` extraer constante · `<leader>jm` (visual) extraer método · `<leader>jt` depurar test cercano · `<leader>jT` depurar clase de test.
+`<leader>jw` limpiar workspace de jdtls y reiniciar · `<leader>ju` recargar pom.xml/build.gradle · `<leader>jo` organizar imports · `<leader>jv` extraer variable · `<leader>jc` extraer constante · `<leader>jm` (visual) extraer método · `<leader>jt` depurar test cercano · `<leader>jT` depurar clase de test.
 
 ### Spring Boot (`spring-boot.nvim`)
 
@@ -539,6 +539,11 @@ Viven en `snippets/java.json` y `snippets/yaml.json`. Escribe el prefijo y acept
 | `sbtest` | `@SpringBootTest` + `MockMvc` |
 | `sbunit` | Test unitario JUnit 5 + Mockito |
 | `sblog` | Logger de SLF4J |
+| `sbprops` / `sbvalue` | `@ConfigurationProperties` / `@Value` |
+| `sbsecurity` | `SecurityFilterChain` de Spring Security 6 |
+| `sbexception` / `sblistener` / `sbscheduled` / `sbtx` | Excepción con `@ResponseStatus`, `@EventListener`, `@Scheduled`, `@Transactional` |
+| `sbrestclient` | Cliente HTTP con `RestClient` |
+| `sbdatasource` / `sbserver` / `sbprofile` / `sblogging` (`.properties`) | Lo mismo que en YAML, para `application.properties` |
 | `sbdatasource` (YAML) | `spring.datasource` PostgreSQL + JPA con variables de entorno |
 | `sbserver` (YAML) | Puerto y `actuator/health` |
 
@@ -653,7 +658,7 @@ nvim --cmd "let g:mason_auto_install = v:false"
 | "Servidores LSP omitidos por requisitos faltantes" | Instala lo indicado (npm, go, java, php…) y reinicia. |
 | Un servidor no arranca | `:checkhealth vim.lsp` muestra si falta el ejecutable; el log está en `:lua vim.cmd.edit(vim.lsp.log.get_filename())`. |
 | `rust_analyzer quit with exit code 1` | `rustup component add rust-analyzer`. |
-| jdtls no inicia | `java -version` debe ser 21+; luego `:MasonInstall jdtls` y reinicia. Borra la caché con `:JdtWipeDataAndRestart`. |
+| jdtls no inicia / no autocompleta | jdtls usa `openjdk@21` de Homebrew (o `$JDTLS_JAVA`). Abre un `.java`, espera a que termine de importar el proyecto y revisa `:checkhealth vim.lsp`. Si sigue sin completar: `<leader>jw` (`:JdtWipeDataAndRestart`). Los workspaces viven en `~/.local/share/nvim/jdtls-workspace/`. |
 | Dart sin LSP | `flutter` (o `dart`) debe estar en el PATH del shell que abre Neovim; `flutter doctor`. |
 | El portapapeles no funciona en Fedora | `sudo dnf install wl-clipboard` (Wayland) o `xclip` (X11). |
 | `<leader>f` tarda medio segundo | Es el prefijo compartido con `<leader>ff`; usa `<leader>cf`. |

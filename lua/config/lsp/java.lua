@@ -43,14 +43,17 @@ local root_markers = {
 ---Orden: $JDTLS_JAVA → openjdk@21 de Homebrew → $JAVA_HOME → java del PATH.
 ---@return string
 local function java_executable()
+  -- OJO: no usar ipairs aquí. Si $JDTLS_JAVA no existe, el primer valor es nil
+  -- y ipairs se detiene ahí (siempre caía al "java" del PATH).
   local candidates = {
-    vim.env.JDTLS_JAVA,
+    vim.env.JDTLS_JAVA or false,
     "/opt/homebrew/opt/openjdk@21/bin/java", -- macOS Apple Silicon
     "/usr/local/opt/openjdk@21/bin/java", -- macOS Intel
-    vim.env.JAVA_HOME and vim.fs.joinpath(vim.env.JAVA_HOME, "bin", "java") or nil,
+    vim.env.JAVA_HOME and vim.fs.joinpath(vim.env.JAVA_HOME, "bin", "java") or false,
   }
-  for _, java in ipairs(candidates) do
-    if exists(java) then
+  for i = 1, #candidates do
+    local java = candidates[i]
+    if java and exists(java) then
       return java
     end
   end

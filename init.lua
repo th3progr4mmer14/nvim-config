@@ -22,9 +22,9 @@ require("config.options")
 require("config.lazy")
 
 -- El tema no es un plugin: vive en colors/ y lee la paleta de lua/config/colors.lua.
-local ok_theme, theme_err = pcall(vim.cmd.colorscheme, "molli-neon")
+local ok_theme, theme_err = pcall(vim.cmd.colorscheme, "molli-charizard") -- o "molli-neon"
 if not ok_theme then
-  vim.notify("No se pudo cargar el tema molli-neon: " .. tostring(theme_err), vim.log.levels.ERROR)
+  vim.notify("No se pudo cargar el tema: " .. tostring(theme_err), vim.log.levels.ERROR)
 end
 
 require("config.keymaps")

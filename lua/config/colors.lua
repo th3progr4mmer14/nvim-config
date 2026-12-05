@@ -1,43 +1,92 @@
 -- ╭──────────────────────────────────────────────────────────────╮
--- │  Paleta Molli Neon — ÚNICA fuente de verdad de los colores    │
+-- │  Paletas Molli — ÚNICA fuente de verdad de los colores        │
 -- │                                                              │
--- │  Para cambiar un color edita SOLO este archivo y ejecuta      │
--- │  :colorscheme molli-neon (o reinicia). Tema, lualine,         │
--- │  Telescope, Neo-tree, Blink, Alpha y diagnósticos leen de     │
--- │  aquí.                                                       │
+-- │  Hay dos paletas: "neon" (verde/cyan) y "charizard" (fuego).  │
+-- │  Se cambia con :colorscheme molli-neon / molli-charizard.     │
+-- │  La que arranca por defecto se elige en init.lua.             │
+-- │                                                              │
+-- │  Para cambiar un color edita SOLO este archivo y vuelve a     │
+-- │  ejecutar :colorscheme. Tema, lualine, Telescope, Neo-tree,   │
+-- │  Blink, Alpha y diagnósticos leen de aquí.                    │
 -- ╰──────────────────────────────────────────────────────────────╯
 
 local M = {}
 
--- 1. Los cinco colores de identidad (HEX exactos, no se modifican).
-M.brand = {
-  cyan = "#00FFFF", -- Cyan: cursor, selección, números/constantes, detalles críticos
-  emerald = "#009966", -- Emerald: palabras clave, modo NORMAL, elementos activos, OK
-  forest = "#008F39", -- Forest Green: bordes, delimitadores, acentos secundarios
-  turquoise = "#00CEC8", -- Turquoise: funciones, métodos, atributos, interactivos
-  neon_mint = "#26F7C1", -- Neon Mint: tipos, foco, coincidencias, info importante
+-- Las llaves de `brand` son RANURAS (el tema las usa por nombre), no colores
+-- literales. En Charizard, "cyan" no es cyan: es el azul de las alas, etc.
+--   cyan      → cursor, constantes/números, modo INSERT
+--   emerald   → palabras clave, modo NORMAL, elementos activos
+--   forest    → bordes, delimitadores, acentos secundarios
+--   turquoise → funciones, métodos, interactivos
+--   neon_mint → tipos, foco, coincidencias, número de línea activo
+M.palettes = {
+  neon = {
+    brand = {
+      cyan = "#00FFFF",
+      emerald = "#009966",
+      forest = "#008F39",
+      turquoise = "#00CEC8",
+      neon_mint = "#26F7C1",
+    },
+    base = {
+      bg_deep = "#050B0B", -- barras laterales (Neo-tree), dashboard, statusline
+      bg = "#081111", -- fondo principal: negro con tinte verde-azulado
+      bg_float = "#0C1817", -- ventanas flotantes, menús, Telescope
+      surface = "#10201F", -- cursorline, elementos elevados
+      surface_alt = "#163029", -- selección de menús (sin acento)
+      border = "#1C3532", -- separadores de ventana discretos
+      line_nr = "#3A5A55", -- números de línea inactivos
+      comment = "#62857F", -- comentarios
+      fg_dim = "#93B6B0", -- texto secundario
+      fg = "#D3ECE7", -- texto principal
+      fg_bright = "#F0FFFB", -- texto enfatizado
+      sand = "#DCC48E", -- cadenas de texto
+      error = "#FF5C7A",
+      warn = "#F5BE4F",
+    },
+  },
+
+  -- 🔥 Charizard: cuerpo naranja, flama de la cola (rojo → amarillo),
+  -- panza color crema y el azul verdoso de las alas como contraste.
+  charizard = {
+    brand = {
+      cyan = "#4FB8C9", -- alas: cursor, constantes, modo INSERT
+      emerald = "#F08030", -- cuerpo naranja: keywords, modo NORMAL
+      forest = "#B4411F", -- brasa: bordes y delimitadores
+      turquoise = "#FF5533", -- flama roja: funciones y métodos
+      neon_mint = "#FFC93C", -- punta de la flama: tipos y foco
+    },
+    base = {
+      bg_deep = "#0A0504", -- carbón
+      bg = "#110907", -- fondo: negro con tinte de brasa
+      bg_float = "#1A0E0B",
+      surface = "#241310",
+      surface_alt = "#331A14",
+      border = "#3D211A",
+      line_nr = "#6B4335",
+      comment = "#8C6656", -- ceniza
+      fg_dim = "#C9A994",
+      fg = "#EFE1D5",
+      fg_bright = "#FFF5EA",
+      sand = "#F2C894", -- panza crema: cadenas de texto
+      error = "#FF4D6D",
+      warn = "#FFB000",
+    },
+    -- Roles que conviene ajustar para que no choque todo con rojo.
+    roles = {
+      added = "#7FB069", -- git: agregado en verde, no en rojo
+      ok = "#7FB069",
+      mode_visual = "#FFC93C",
+      mode_command = "#4FB8C9",
+    },
+  },
 }
 
--- 2. Tonos derivados: fondos, superficies y texto. Son oscuros/neutros para que
---    los cinco colores de marca funcionen como acentos, nunca como superficies.
-M.base = {
-  bg_deep = "#050B0B", -- barras laterales (Neo-tree), dashboard, statusline
-  bg = "#081111", -- fondo principal: negro con tinte verde-azulado
-  bg_float = "#0C1817", -- ventanas flotantes, menús, Telescope
-  surface = "#10201F", -- cursorline, elementos elevados
-  surface_alt = "#163029", -- selección de menús (sin acento)
-  border = "#1C3532", -- separadores de ventana discretos
-  line_nr = "#3A5A55", -- números de línea inactivos
-  comment = "#62857F", -- comentarios (legibles pero en segundo plano)
-  fg_dim = "#93B6B0", -- texto secundario
-  fg = "#D3ECE7", -- texto principal (blanco con tinte menta)
-  fg_bright = "#F0FFFB", -- texto enfatizado
+M.name = vim.g.molli_palette or "charizard"
+local palette = M.palettes[M.name] or M.palettes.charizard
 
-  -- Acentos funcionales fuera de la marca (sólo donde la semántica lo exige).
-  sand = "#DCC48E", -- cadenas de texto: cálido y suave para contrastar con la paleta fría
-  error = "#FF5C7A",
-  warn = "#F5BE4F",
-}
+M.brand = palette.brand
+M.base = palette.base
 
 -- 3. Mezcla de colores: permite derivar fondos tintados (selección,
 --    diagnósticos, diff) sin inventar más HEX a mano.
@@ -118,7 +167,13 @@ M.roles = {
   mode_terminal = b.forest,
 }
 
+-- Ajustes propios de la paleta activa (si los tiene).
+if palette.roles then
+  M.roles = vim.tbl_extend("force", M.roles, palette.roles)
+end
+
 -- 5. Degradado del dashboard (Alpha): de arriba hacia abajo.
-M.dashboard_gradient = { b.cyan, b.neon_mint, b.turquoise, b.emerald, b.forest }
+M.dashboard_gradient = M.name == "charizard" and { b.neon_mint, s.warn, b.emerald, b.turquoise, b.forest }
+  or { b.cyan, b.neon_mint, b.turquoise, b.emerald, b.forest }
 
 return M

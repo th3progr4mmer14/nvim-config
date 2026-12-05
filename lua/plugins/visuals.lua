@@ -1,5 +1,5 @@
 -- Apariencia: barra de estado (lualine), dashboard (alpha) e íconos.
--- El colorscheme NO es un plugin: es colors/molli-neon.lua (sustituye a gruvbox.nvim).
+-- El colorscheme NO es un plugin: son colors/molli-*.lua (sustituyen a gruvbox.nvim).
 
 ---Componente de lualine: servidores LSP activos en el buffer (sin null-ls).
 local function lsp_clients()
@@ -51,10 +51,10 @@ return {
     dependencies = { "nvim-tree/nvim-web-devicons" },
     config = function()
       setup_lualine()
-      -- Al recargar el tema (:colorscheme molli-neon) se reconstruye la barra con la paleta nueva.
+      -- Al recargar el tema (:colorscheme molli-*) se reconstruye la barra con la paleta nueva.
       vim.api.nvim_create_autocmd("ColorScheme", {
         group = vim.api.nvim_create_augroup("molli_lualine_theme", { clear = true }),
-        pattern = "molli-neon",
+        pattern = "molli-*",
         callback = setup_lualine,
       })
     end,

@@ -42,9 +42,8 @@ function M.load()
   end
   vim.o.background = "dark"
   vim.o.termguicolors = true
-  vim.g.colors_name = M.name
-
   local c = require("config.colors")
+  vim.g.colors_name = "molli-" .. c.name
   apply(require("config.theme.editor").groups(c))
   apply(require("config.theme.syntax").groups(c))
   apply(require("config.theme.plugins").groups(c))
